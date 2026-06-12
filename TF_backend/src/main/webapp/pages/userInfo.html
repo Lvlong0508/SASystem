@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 智慧农业系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0d1f3c 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(10, 22, 40, 0.8);
+            border: 2px solid rgba(0, 255, 136, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3), inset 0 0 20px rgba(0, 255, 136, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.7);
+        }
+
+        .user-info {
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #00ff88;
+            width: 120px;
+        }
+
+        .info-value {
+            flex: 1;
+            text-align: left;
+            color: #fff;
+        }
+
+        .edit-form {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid rgba(0, 255, 136, 0.4);
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 2px solid rgba(0, 255, 136, 0.6);
+        }
+
+        .btn-primary:hover {
+            background: rgba(0, 255, 136, 0.3);
+            border-color: rgba(0, 255, 136, 0.9);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(100, 100, 100, 0.2);
+            color: #ccc;
+            border: 2px solid rgba(100, 100, 100, 0.6);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(100, 100, 100, 0.3);
+            border-color: rgba(100, 100, 100, 0.9);
+        }
+
+        .btn-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #00ff88;
+            font-size: 18px;
+        }
+
+        .error {
+            color: #ff4444;
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid #ff4444;
+            border-radius: 5px;
+        }
+
+        .success {
+            color: #00ff88;
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 5px;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 2px solid rgba(0, 255, 136, 0.6);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 255, 136, 0.3);
+            border-color: rgba(0, 255, 136, 0.9);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+        }
+    </style>
+</head>
+<body>
+<button class="back-btn" onclick="goBack()">返回</button>
+
+<div class="container">
+    <h1 class="header">个人信息</h1>
+
+    <div id="loading" class="loading">加载中...</div>
+    <div id="error" class="error" style="display: none;"></div>
+
+    <div id="userInfo" style="display: none;">
+        <div class="user-info">
+            <div class="info-item">
+                <span class="info-label">用户ID:</span>
+                <span id="userId" class="info-value"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">用户名:</span>
+                <span id="username" class="info-value"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">角色:</span>
+                <span id="role" class="info-value"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">手机号:</span>
+                <span id="phone" class="info-value"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">地址:</span>
+                <span id="address" class="info-value"></span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="showEditForm()">修改信息</button>
+        </div>
+    </div>
+
+    <div id="editForm" class="edit-form">
+        <h2 style="text-align: center; color: #00ff88; margin-bottom: 20px;">修改个人信息</h2>
+
+        <div class="form-group">
+            <label for="editUsername">用户名:</label>
+            <input type="text" id="editUsername" placeholder="请输入新用户名">
+        </div>
+
+        <div class="form-group">
+            <label for="editPhone">手机号:</label>
+            <input type="text" id="editPhone" placeholder="请输入手机号">
+        </div>
+
+        <div class="form-group">
+            <label for="editAddress">地址:</label>
+            <input type="text" id="editAddress" placeholder="请输入地址">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="updateUserInfo()">保存修改</button>
+            <button class="btn btn-secondary" onclick="cancelEdit()">取消</button>
+        </div>
+    </div>
+
+    <div id="successMessage" class="success" style="display: none;"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="../js/userInfo.js"></script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧大棚管理系统</title>
+    <link rel="stylesheet" href="../css/GreenHouseStyle.css">
+</head>
+<body>
+<div id="app">
+    <div class="header">
+        <h1>智慧大棚管理系统</h1>
+        <p>实时监控和管理所有大棚状态，确保农作物最佳生长环境</p>
+    </div>
+
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <h2 class="dashboard-title">大棚概览</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>{{ totalGreenhouses }}</h3>
+                    <p>大棚总数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ activeGreenhouses }}</h3>
+                    <p>使用中</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ inactiveGreenhouses }}</h3>
+                    <p>未使用</p>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="loading" class="loading-container">
+            <div class="spinner"></div>
+            <p>正在加载大棚数据...</p>
+        </div>
+
+        <div v-if="error" class="error-message">
+            <h3>数据加载失败</h3>
+            <p>{{ error }}</p>
+            <p>请检查网络连接或稍后重试</p>
+        </div>
+
+        <div v-if="successMessage" class="success-message">
+            <h3>操作成功</h3>
+            <p>{{ successMessage }}</p>
+        </div>
+
+        <div v-if="!loading && !error">
+            <div v-if="greenhouses.length === 0" class="empty-state">
+                <div class="empty-state-icon">🌱</div>
+                <h3>暂无大棚数据</h3>
+                <p>系统未检测到任何大棚信息</p>
+            </div>
+
+            <div class="greenhouses-list">
+                <div class="greenhouse-card" v-for="greenhouse in greenhouses" :key="greenhouse.id" @click="showGreenhouseDetail(greenhouse.id)">
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <h3>{{ greenhouse.name }}</h3>
+                            <button class="delete-button" @click.stop="openDeleteConfirm(greenhouse)" :disabled="deleting" title="删除大棚">
+                                ×
+                            </button>
+                        </div>
+                        <div class="id">ID: {{ greenhouse.id }}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-row">
+                            <div class="card-label">位置:</div>
+                            <div class="card-value">
+                                <span class="location-icon">📍</span>
+                                {{ greenhouse.address || '未设置位置信息' }}
+                            </div>
+                        </div>
+                        <div class="card-row">
+                            <div class="card-label">状态:</div>
+                            <div class="card-value">
+                                <span v-if="greenhouse.status === 'OPEN'" style="color:#27ae60;">● 运行中</span>
+                                <span v-else style="color:#e74c3c;">● 未开启</span>
+                            </div>
+                        </div>
+                        <div class="card-row">
+                            <div class="card-label">最后更新:</div>
+                            <div class="card-value">今天</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>智慧农业管理系统 © 2025 | 数据更新时间: {{ currentTime }}</p>
+    </div>
+
+    <!-- 刷新按钮 -->
+    <button
+            class="refresh-button"
+            :class="{ refreshing: loading }"
+            @click="refreshData"
+            :disabled="loading"
+    >
+        <span class="refresh-icon">↻</span>
+        刷新数据
+    </button>
+
+    <!-- 新增大棚按钮 -->
+    <button class="add-button" @click="showAddModal = true">
+        <span class="add-icon">+</span>
+        新增大棚
+    </button>
+
+    <!-- 新增大棚弹窗 -->
+    <div class="modal-overlay" v-if="showAddModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>新增大棚</h2>
+                <button class="close-button" @click="closeAddModal">×</button>
+            </div>
+            <div class="modal-body">
+                <form @submit.prevent="addGreenHouse">
+                    <div class="form-section">
+                        <h3>大棚基本信息</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gh_name" class="required">大棚名称:</label>
+                                <input type="text" id="gh_name" v-model="newGreenhouse.name" required placeholder="请输入大棚名称" />
+                            </div>
+                            <div class="form-group">
+                                <label for="gh_area" class="required">大棚面积(m²):</label>
+                                <input type="number" id="gh_area" v-model="newGreenhouse.area" step="0.01" min="0" required placeholder="请输入大棚面积" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gh_address" class="required">大棚地址:</label>
+                                <input type="text" id="gh_address" v-model="newGreenhouse.address" required placeholder="请输入大棚详细地址" />
+                            </div>
+                            <div class="form-group">
+                                <label for="gh_status" class="required">大棚状态:</label>
+                                <select id="gh_status" v-model="newGreenhouse.status" required>
+                                    <option value="">请选择状态</option>
+                                    <option value="OPEN">使用中</option>
+                                    <option value="CLOSED">未使用</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>环境参数设置</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="en_temp">温度(°C):</label>
+                                <input type="number" id="en_temp" v-model="newEnvironment.temp" step="0.1" placeholder="请输入温度值" />
+                            </div>
+                            <div class="form-group">
+                                <label for="en_hum">湿度(%):</label>
+                                <input type="number" id="en_hum" v-model="newEnvironment.hum" step="0.1" min="0" max="100" placeholder="请输入湿度值" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="en_co2">CO₂浓度(ppm):</label>
+                                <input type="number" id="en_co2" v-model="newEnvironment.co2" step="1" min="0" placeholder="请输入CO₂浓度" />
+                            </div>
+                            <div class="form-group">
+                                <label for="en_light">光照强度(lux):</label>
+                                <input type="number" id="en_light" v-model="newEnvironment.light" step="1" min="0" placeholder="请输入光照强度" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="cancel-button" @click="closeAddModal">取消</button>
+                        <button type="submit" class="submit-button" :disabled="adding">
+                            <span v-if="adding">添加中...</span>
+                            <span v-else>添加大棚</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认对话框 -->
+    <div class="delete-confirm-overlay" v-if="showDeleteConfirm">
+        <div class="delete-confirm-modal">
+            <div class="delete-confirm-header">
+                <div class="delete-confirm-header-icon">
+                    ⚠️
+                </div>
+                <h2>确认删除</h2>
+            </div>
+
+            <div class="delete-confirm-body">
+                <div class="delete-warning-icon">❗</div>
+
+                <h3 class="delete-confirm-title">智慧农业系统提醒您</h3>
+
+                <p class="delete-confirm-message">
+                    确定要删除大棚
+                    <span class="delete-highlight-text">"{{ greenhouseToDelete ? greenhouseToDelete.name : '该大棚' }}"</span>
+                    吗？
+                </p>
+
+                <div class="delete-warning-box">
+                    <div class="delete-warning-content">
+                        <div class="delete-warning-icon-small">⚠</div>
+                        <div class="delete-warning-text">
+                            <p class="delete-warning-title">此操作不可恢复！</p>
+                            <p class="delete-warning-description">删除后，该大棚的所有数据和记录将被永久删除。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="delete-confirm-footer">
+                <button class="delete-confirm-btn cancel" @click="cancelDelete">
+                    取消
+                </button>
+
+                <button class="delete-confirm-btn delete" @click="confirmDelete" :disabled="deleting">
+                    <span v-if="deleting">删除中...</span>
+                    <span v-else>确定删除</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 大棚详细信息弹窗 -->
+    <div class="modal-overlay" v-if="showDetailModal">
+        <div class="modal-content detail-modal">
+            <div class="modal-header">
+                <h2>{{ isEditMode ? '编辑大棚信息' : '大棚详细信息' }}</h2>
+                <button class="close-button" @click="closeDetailModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div v-if="detailLoading" class="loading-container">
+                    <div class="spinner"></div>
+                    <p>正在加载详细信息...</p>
+                </div>
+                <div v-else-if="greenhouseDetail" class="detail-content">
+                    <div class="detail-section">
+                        <h3>基本信息</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">大棚ID:</span>
+                                <span class="detail-value">{{ greenhouseDetail.id }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">大棚名称:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ greenhouseDetail.name }}</span>
+                                <input v-else v-model="editGreenhouse.name" type="text" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">大棚地址:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ greenhouseDetail.address || '未设置' }}</span>
+                                <input v-else v-model="editGreenhouse.address" type="text" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">大棚面积:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ greenhouseDetail.area }} m²</span>
+                                <input v-else v-model="editGreenhouse.area" type="number" step="0.01" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">大棚状态:</span>
+                                <span v-if="!isEditMode" class="detail-value" :class="{'status-open': greenhouseDetail.status === 'OPEN', 'status-closed': greenhouseDetail.status !== 'OPEN'}">
+                                    {{ greenhouseDetail.status === 'OPEN' ? '使用中' : '未使用' }}
+                                </span>
+                                <select v-else v-model="editGreenhouse.status" class="edit-select">
+                                    <option value="OPEN">使用中</option>
+                                    <option value="CLOSED">未使用</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section" v-if="environmentDetail">
+                        <h3>环境参数</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">温度:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ environmentDetail.temp !== null ? environmentDetail.temp + ' °C' : '无数据' }}</span>
+                                <input v-else v-model="editEnvironment.temp" type="number" step="0.1" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">湿度:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ environmentDetail.hum !== null ? environmentDetail.hum + ' %' : '无数据' }}</span>
+                                <input v-else v-model="editEnvironment.hum" type="number" step="0.1" min="0" max="100" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">CO₂浓度:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ environmentDetail.co2 !== null ? environmentDetail.co2 + ' ppm' : '无数据' }}</span>
+                                <input v-else v-model="editEnvironment.co2" type="number" step="1" class="edit-input" />
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">光照强度:</span>
+                                <span v-if="!isEditMode" class="detail-value">{{ environmentDetail.light !== null ? environmentDetail.light + ' lux' : '无数据' }}</span>
+                                <input v-else v-model="editEnvironment.light" type="number" step="1" class="edit-input" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 编辑模式下的操作按钮 -->
+                    <div v-if="isEditMode" class="edit-actions">
+                        <button class="cancel-button" @click="cancelEdit">取消</button>
+                        <button class="submit-button" @click="saveEdit">保存</button>
+                    </div>
+                    
+                    <!-- 查看模式下的编辑按钮 -->
+                    <div v-else class="view-actions">
+                        <button class="edit-button" @click="enterEditMode">编辑信息</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- 引入Vue -->
+<script src="../js/vue.js"></script>
+<!-- 引入axios -->
+<script src="../js/axios.js"></script>
+<!-- 引入GreenHouse组件 -->
+<script src="../js/GreenHouse.js"></script>
+<script>
+    // 创建Vue实例并挂载组件 (Vue 2语法)
+    new Vue(GreenHouseApp).$mount('#app');
+</script>
+</body>
+</html>

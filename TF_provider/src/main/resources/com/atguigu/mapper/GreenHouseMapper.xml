@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.mapper.GreenHouseMapper">
+    <!--添加环境信息-->
+    <insert id="addEnvi" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO environment (greenhouse_id, temp, hum, co2, light)
+        VALUES (#{greenhouseId}, #{temp}, #{hum}, #{co2}, #{light})
+    </insert>
+    <!--添加大棚信息-->
+    <insert id="addGreHou" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO greenhouse (name, address, area, status)
+        VALUES (#{name}, #{address}, #{area}, #{status})
+    </insert>
+    <!--添加温室大棚和其环境信息-->
+    <insert id="addGreHouWithEnvi" statementType="CALLABLE">
+        {call AddGreenHouseWithEnvironment(
+        #{gh_name, mode=IN, jdbcType=VARCHAR},
+        #{gh_address, mode=IN, jdbcType=VARCHAR},
+        #{gh_area, mode=IN, jdbcType=DECIMAL},
+        #{gh_status, mode=IN, jdbcType=VARCHAR},
+        #{en_temp, mode=IN, jdbcType=DECIMAL},
+        #{en_hum, mode=IN, jdbcType=DECIMAL},
+        #{en_co2, mode=IN, jdbcType=DECIMAL},
+        #{en_light, mode=IN, jdbcType=DECIMAL},
+        #{new_gh_id, mode=OUT, jdbcType=INTEGER}
+        )}
+    </insert>
+
+    <!--通过大棚 id 来找到历史全部环境信息-->
+    <select id="getAllEnviByGreHouId" resultType="com.atguigu.pojo.Environment">
+        select * from environment where greenhouse_id = #{gh_id} ORDER BY created_at DESC
+    </select>
+    <!--通过大棚id来找到最新的环境信息-->
+    <select id="getNewEnviByGreHouId" resultType="com.atguigu.pojo.Environment">
+        select * from environment where greenhouse_id = #{gh_id} ORDER BY created_at DESC  limit 1
+    </select>
+    <!--通过大棚id来找到大棚信息-->
+    <select id="getGreHouById" resultType="com.atguigu.pojo.GreenHouse">
+        select * from greenhouse where id = #{gh_id}
+    </select>
+    <!--查找所有大棚信息-->
+    <select id="getAllGreHou" resultType="com.atguigu.pojo.GreenHouse">
+            select * from greenhouse
+    </select>
+    <!--查找所有环境信息-->
+    <select id="getAllEnvi" resultType="com.atguigu.pojo.Environment">
+        SELECT * FROM environment ORDER BY created_at DESC
+    </select>
+    <!--根据id查找环境信息-->
+    <select id="getEnviById" resultType="com.atguigu.pojo.Environment">
+        select * from environment where id = #{en_id}
+    </select>
+    <!--查找最新环境信息-->
+    <select id="getLatestEnvi" resultType="com.atguigu.pojo.Environment">
+    SELECT e.*
+    FROM environment e
+    INNER JOIN (
+    SELECT greenhouse_id, MAX(created_at) AS max_timestamp
+    FROM environment
+    GROUP BY greenhouse_id
+    ) latest ON e.greenhouse_id = latest.greenhouse_id AND e.created_at = latest.max_timestamp
+    </select>
+
+    <!--通过大棚id来删除大棚及其环境信息-->
+    <delete id="deleteGreHouWithEnvi" statementType="CALLABLE">
+            {call DeleteGreenhouseAndEnvironments(
+            #{gh_id, mode=IN, jdbcType=INTEGER}
+            )}
+    </delete>
+    <!--通过环境信息id来删除环境信息-->
+    <delete id="deleteEnviById">
+            delete from environment where id = #{en_id}
+    </delete>
+
+    <!--通过大棚id来更新大棚信息-->
+    <update id="updateGreHouById">
+            update greenhouse set
+                name = #{name},
+                address = #{address},
+                area = #{area},
+                status = #{status}
+            where id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.mapper.AlertMapper">
+    <!--rule-->
+    <select id="getAllRules" resultType="com.atguigu.pojo.AlertRule">
+        select * from alert_rule
+    </select>
+    <select id="getAllEnabledRules" resultType="com.atguigu.pojo.AlertRule">
+            select * from alert_rule where enabled = 1
+    </select>
+
+    <insert id="addRule" useGeneratedKeys="true" keyProperty="id">
+        insert into alert_rule (rule_name, greenhouse_id, metric, min, max, level, enabled)
+        values (#{ruleName}, #{greenhouseId}, #{metric}, #{min}, #{max}, #{level}, #{enabled})
+    </insert>
+
+    <update id="updateRule">
+        update alert_rule
+        set rule_name = #{ruleName}, greenhouse_id = #{greenhouseId}, metric = #{metric}, min = #{min}, max = #{max},
+        level = #{level}, enabled = #{enabled}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRule">
+        delete from alert_rule where id = #{id}
+    </delete>
+
+    <!--log-->
+    <select id="getAllLogs" resultType="com.atguigu.pojo.AlertLog">
+        select * from alert_log
+    </select>
+
+    <select id="existsLog" resultType="com.atguigu.pojo.AlertLog">
+        select * from alert_log where environment_id = #{environmentId} and rule_id = #{ruleId}
+    </select>
+
+    <insert id="addLog" useGeneratedKeys="true" keyProperty="id">
+        insert into alert_log (environment_id, rule_id, alert_level)
+        values (#{environmentId}, #{ruleId}, #{alertLevel})
+    </insert>
+
+    <update id="updateAlertStatus">
+        update alert_log
+        set is_resolved = #{status}
+        where id = #{id}
+    </update>
+</mapper>

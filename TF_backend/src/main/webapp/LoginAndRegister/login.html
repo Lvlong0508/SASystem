@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧农业系统 - 登录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/login.css"/>
+</head>
+<body>
+<div class="success-overlay" id="successOverlay">
+    <div class="success-content">
+        <div class="checkmark-circle">
+            <i class="fas fa-check success-icon"></i>
+        </div>
+        <h2 id="welcomeText">欢迎回来!</h2>
+        <p>正在进入智慧农业系统...</p>
+    </div>
+</div>
+
+<div class="agri-decoration leaf-1">
+    <i class="fas fa-leaf"></i>
+</div>
+<div class="agri-decoration leaf-2">
+    <i class="fas fa-seedling"></i>
+</div>
+<div class="agri-decoration sun">
+    <i class="fas fa-sun"></i>
+</div>
+<div class="agri-decoration wheat">
+    <i class="fas fa-wheat-alt"></i>
+</div>
+
+<div class="container" id="loginContainer">
+    <div class="header-bg">
+        <div class="header-content">
+            <h1><i class="fas fa-tractor"></i> 智慧农业系统</h1>
+            <p>欢迎回来，请登录您的账户</p>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> 用户名</label>
+                <div class="input-with-icon">
+                    <input type="text" id="username" name="username" class="form-control"
+                           placeholder="请输入您的用户名" required autocomplete="username">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+
+            <div class="form-group password-controls">
+                <label for="password"><i class="fas fa-lock"></i> 密码</label>
+                <div class="input-with-icon">
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="请输入您的密码" required autocomplete="current-password">
+                    <i class="fas fa-key"></i>
+                </div>
+            </div>
+
+            <div class="password-flex-container">
+                <div class="left-section">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span class="checkmark"></span>
+                        <span class="remember-text">记住我</span>
+                    </label>
+                </div>
+                <div class="right-section">
+                    <a href="#" class="forgot-password">
+                        <i class="fas fa-question-circle"></i> 忘记密码？
+                    </a>
+                </div>
+            </div>
+            <div class="buttons-container">
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span class="btn-text"><i class="fas fa-sign-in-alt"></i> 登录系统</span>
+                    <div class="spinner"></div>
+                </button>
+
+                <a href="register" class="register-btn">
+                    <i class="fas fa-user-plus"></i> 注册新账户
+                </a>
+            </div>
+        </form>
+
+        <div class="footer-decoration">
+            <i class="fas fa-leaf"></i> 科技赋能农业，智慧创造未来 <i class="fas fa-leaf"></i>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 获取URL参数
+    function getUrlParam(name) {
+        const reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)");
+        const r = window.location.search.substr(1).match(reg);
+        return r ? decodeURIComponent(r[2]) : "";
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const errorMsg = getUrlParam("error");
+        if (errorMsg) {
+            showAlert(errorMsg, 'error');
+        }
+
+        // 加载记住的登录信息
+        loadRememberedUser();
+    });
+
+    // 加载记住的用户信息
+    function loadRememberedUser() {
+        const remembered = localStorage.getItem('rememberMe');
+        if (remembered === 'true') {
+            const savedUsername = localStorage.getItem('savedUsername');
+            
+            if (savedUsername) {
+                document.getElementById('username').value = savedUsername;
+            }
+            document.getElementById('rememberMe').checked = true;
+        } else {
+            const savedUsername = localStorage.getItem('savedUsername');
+            if (savedUsername) {
+                document.getElementById('username').value = savedUsername;
+            }
+        }
+    }
+
+    // 保存或清除记住的用户信息
+    function handleRememberMe(username) {
+        const rememberMe = document.getElementById('rememberMe').checked;
+        
+        // 始终保存用户名
+        localStorage.setItem('savedUsername', username);
+        
+        // 不再保存密码，仅保存用户名以提高安全性
+        localStorage.setItem('rememberMe', 'true');
+    }
+
+    // 提示框函数
+    function showAlert(message, type = 'error') {
+        const backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+        const alertBox = document.createElement('div');
+        alertBox.style.cssText = `
+                position: fixed;
+                top: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${backgroundColor};
+                color: white;
+                padding: 16px 28px;
+                border-radius: 10px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 16px;
+                animation: slideDown 0.4s ease, fadeOut 0.4s ease 3.5s forwards;
+                min-width: 300px;
+                max-width: 90%;
+                text-align: center;
+            `;
+
+        alertBox.innerHTML = `
+                <i class="fas ${icon}" style="font-size: 20px;"></i>
+                <span>${message}</span>
+            `;
+
+        document.body.appendChild(alertBox);
+
+        setTimeout(() => {
+            if (alertBox.parentNode) {
+                document.body.removeChild(alertBox);
+            }
+        }, 4000);
+    }
+
+    // 发生请求
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('loginBtn');
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        if(!username || !password) {
+            showAlert('请输入用户名和密码');
+            return;
+        }
+
+        // 处理记住我功能
+        handleRememberMe(username);
+
+        // 设置按钮加载状态
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        // 构建 Form Data
+        const formData = new URLSearchParams();
+        formData.append('username', username);
+        formData.append('password', password);
+
+        // 发送 AJAX 请求到 Controller
+        fetch('/TF_backend_war/doLogin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: formData
+        })
+            .then(response => {
+                // 确保响应是JSON格式
+                if (!response.headers.get('content-type') || !response.headers.get('content-type').includes('application/json')) {
+                    throw new Error('服务器响应不是有效的JSON格式');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    playSuccessAnimation(data.url, username);
+                } else {
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    showAlert(data.message || '用户名或密码错误', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                showAlert('服务器连接失败，请稍后重试: ' + error.message, 'error');
+            });
+    });
+
+    // 登录成功后的动画
+    function playSuccessAnimation(redirectUrl, username) {
+        const container = document.getElementById('loginContainer');
+        const overlay = document.getElementById('successOverlay');
+        const welcomeText = document.getElementById('welcomeText');
+
+        welcomeText.innerHTML = `欢迎回来! 尊敬的 ${username} 先生（女士）`;
+
+        // 1. 缩小原来的登录框
+        container.classList.add('success-exit');
+
+        // 2. 延迟一点展开深蓝色覆盖层
+        setTimeout(() => {
+            overlay.classList.add('active');
+        }, 200);
+
+        // 3. 动画结束后跳转
+        setTimeout(() => {
+            window.location.href = redirectUrl;
+        }, 1500); // 1.5秒后跳转
+    }
+
+    // 忘记密码功能
+    document.querySelector('.forgot-password').addEventListener('click', function(e) {
+        e.preventDefault();
+        showAlert('请联系系统管理员重置密码', 'error');
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧农业系统 - 注册</title>
+    <!-- 引入FontAwesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/register.css"/>
+</head>
+<body>
+<!-- 农业主题装饰元素 -->
+<div class="agri-decoration leaf-1">
+    <i class="fas fa-leaf"></i>
+</div>
+<div class="agri-decoration leaf-2">
+    <i class="fas fa-seedling"></i>
+</div>
+<div class="agri-decoration tractor">
+    <i class="fas fa-tractor"></i>
+</div>
+<div class="agri-decoration water-drop">
+    <i class="fas fa-tint"></i>
+</div>
+
+<div class="container">
+    <div class="header-bg">
+        <div class="header-content">
+            <h1><i class="fas fa-seedling"></i> 智慧农业系统</h1>
+            <p>加入我们，开启智慧农业新时代</p>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <p class="welcome-text"><i class="fas fa-hand-sparkles"></i> 欢迎来到智慧农业系统注册页面</p>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> 用户名</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-user-circle"></i>
+                    <input type="text" id="username" name="username" class="form-control"
+                           placeholder="请输入3-10位长度的用户名" onblur="checkUsername()" required>
+                </div>
+                <div id="usernameError" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> 用户名长度必须在3-10位之间
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> 密码</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="请输入8-15位长度的密码（含字母和数字）" oninput="checkPasswordStrength()" onblur="checkPassword()" required>
+                </div>
+                <div id="passwordError" class="error-message"></div>
+                <div id="passwordStrength" class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <i class="fas fa-user-plus"></i> 注册账户
+            </button>
+        </form>
+
+        <div class="login-link">
+            已有账号？<a href="login"><i class="fas fa-sign-in-alt"></i> 前往登录</a>
+        </div>
+
+        <div class="footer-decoration">
+            <i class="fas fa-leaf"></i> 智慧农业，科技兴农 <i class="fas fa-leaf"></i>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 页面加载时绑定事件
+    document.addEventListener('DOMContentLoaded', function() {
+        // 绑定表单提交事件
+        document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    });
+
+    // 处理注册表单提交
+    async function handleRegister(event) {
+        event.preventDefault(); // 阻止默认表单提交
+        
+        // 检查表单有效性
+        if (!checkForm()) {
+            return;
+        }
+        
+        // 获取表单数据
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        
+        // 禁用提交按钮并显示加载状态
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 注册中...';
+        
+        try {
+            // 发送注册请求
+            const response = await fetch('doRegister', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: new URLSearchParams({
+                    'username': username,
+                    'password': password
+                })
+            });
+            
+            // 解析JSON响应
+            const result = await response.json();
+            
+            if (result.success) {
+                // 注册成功
+                showAlert(result.message || '注册成功！', 'success');
+                
+                // 3秒后跳转到登录页面
+                setTimeout(() => {
+                    window.location.href = 'login?success=' + encodeURIComponent(result.message || '注册成功！');
+                }, 3000);
+            } else {
+                // 注册失败
+                showAlert(result.message || '注册失败，请重试。', 'error');
+            }
+        } catch (error) {
+            console.error('注册请求失败:', error);
+            showAlert('网络错误，请稍后重试。', 'error');
+        } finally {
+            // 恢复提交按钮状态
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    // 显示弹窗提示
+    function showAlert(message, type = 'error') {
+        const backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+        const alertBox = document.createElement('div');
+        alertBox.style.cssText = `
+                position: fixed;
+                top: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${backgroundColor};
+                color: white;
+                padding: 16px 28px;
+                border-radius: 10px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 16px;
+                animation: slideDown 0.4s ease, fadeOut 0.4s ease 3.5s forwards;
+                min-width: 300px;
+                max-width: 90%;
+                text-align: center;
+            `;
+
+        alertBox.innerHTML = `
+                <i class="fas ${icon}" style="font-size: 20px;"></i>
+                <span>${message}</span>
+            `;
+
+        document.body.appendChild(alertBox);
+
+        // 4秒后移除弹窗
+        setTimeout(() => {
+            if (alertBox.parentNode) {
+                document.body.removeChild(alertBox);
+            }
+        }, 4000);
+    }
+
+    // 检查用户名
+    function checkUsername() {
+        const username = document.getElementById("username").value.trim();
+        const errorEl = document.getElementById("usernameError");
+
+        if (username.length === 0) {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 用户名不能为空';
+            errorEl.style.display = "flex";
+            return false;
+        } else if (username.length >= 3 && username.length <= 10) {
+            errorEl.style.display = "none";
+            return true;
+        } else {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 用户名长度必须在3-10位之间';
+            errorEl.style.display = "flex";
+            return false;
+        }
+    }
+
+    // 检查密码强度
+    function checkPasswordStrength() {
+        const password = document.getElementById("password").value.trim();
+        const strengthBar = document.getElementById("strengthBar");
+        const passwordStrength = document.getElementById("passwordStrength");
+
+        if (password.length === 0) {
+            passwordStrength.style.display = "none";
+            return;
+        }
+
+        passwordStrength.style.display = "block";
+
+        // 计算密码强度
+        let strength = 0;
+        if (password.length >= 8) strength += 25;
+        if (password.length >= 12) strength += 10;
+        if (/[a-z]/.test(password)) strength += 20;
+        if (/[A-Z]/.test(password)) strength += 20;
+        if (/\d/.test(password)) strength += 20;
+        if (/[^a-zA-Z0-9]/.test(password)) strength += 15;
+
+        // 限制最大为100
+        strength = Math.min(strength, 100);
+
+        // 设置强度条颜色和宽度
+        strengthBar.style.width = strength + "%";
+
+        if (strength < 40) {
+            strengthBar.style.background = "#f44336"; // 弱
+        } else if (strength < 70) {
+            strengthBar.style.background = "#FF9800"; // 中
+        } else {
+            strengthBar.style.background = "#4CAF50"; // 强
+        }
+    }
+
+    // 检查密码
+    function checkPassword() {
+        const password = document.getElementById("password").value.trim();
+        const errorEl = document.getElementById("passwordError");
+        const reg = /^(?=.*[a-zA-Z])(?=.*\d).{8,15}$/;
+
+        if (password === "") {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 密码不能为空';
+            errorEl.style.display = "flex";
+            return false;
+        } else if (password.length < 8) {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 密码长度不能少于8位';
+            errorEl.style.display = "flex";
+            return false;
+        } else if (password.length > 15) {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 密码长度不能超过15位';
+            errorEl.style.display = "flex";
+            return false;
+        } else if (!reg.test(password)) {
+            errorEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> 密码必须包含字母和数字';
+            errorEl.style.display = "flex";
+            return false;
+        } else {
+            errorEl.style.display = "none";
+            return true;
+        }
+    }
+
+    // 检查表单
+    function checkForm() {
+        const isUsernameValid = checkUsername();
+        const isPasswordValid = checkPassword();
+
+        if (!isUsernameValid) {
+            document.getElementById("username").focus();
+            return false;
+        } else if (!isPasswordValid) {
+            document.getElementById("password").focus();
+            return false;
+        }
+
+        return true;
+    }
+</script>
+</body>
+</html>

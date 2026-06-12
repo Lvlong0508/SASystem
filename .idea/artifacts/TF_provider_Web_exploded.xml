@@ -1,0 +1,13 @@
+<component name="ArtifactManager">
+  <artifact type="exploded-war" name="TF_provider:Web exploded">
+    <output-path>$PROJECT_DIR$/out/artifacts/TF_provider_Web_exploded</output-path>
+    <root id="root">
+      <element id="javaee-facet-resources" facet="TF_provider/web/Web" />
+      <element id="directory" name="WEB-INF">
+        <element id="directory" name="classes">
+          <element id="module-output" name="TF_provider" />
+        </element>
+      </element>
+    </root>
+  </artifact>
+</component>

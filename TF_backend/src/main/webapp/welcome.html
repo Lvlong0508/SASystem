@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>欢迎</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="css/WelcomeStyle.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/common.js"></script>
+</head>
+<body>
+<div class="agri-decoration leaf-1">
+    <i class="fas fa-leaf"></i>
+</div>
+<div class="agri-decoration leaf-2">
+    <i class="fas fa-seedling"></i>
+</div>
+
+<div class="header">
+    <h1><i class="fas fa-tractor"></i> 智慧农业系统</h1>
+
+    <div class="user-container">
+        <div id="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="username-display">加载中...</span>
+            <span id="role-display" class="user-role">用户</span>
+        </div>
+
+        <div class="user-dropdown">
+            <div class="dropdown-header">
+                <i class="fas fa-user"></i>
+                <div>
+                    <div class="username" id="dropdown-username">加载中...</div>
+                    <div class="role" id="dropdown-role">用户</div>
+                </div>
+            </div>
+
+            <ul class="dropdown-menu">
+                <li>
+                    <a href="pages/userInfo" target="_blank" id="profile-link">
+                        <i class="fas fa-id-card"></i>
+                        <span>个人信息</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="logout" id="logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="main">
+    <div class="list">
+        <h3><i class="fas fa-th-list"></i> 功能菜单</h3>
+        <ul id="menu-list">
+        </ul>
+        <div class="menu-toggle-indicator">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+    </div>
+
+    <div class="context">
+        <div id="function-content" class="function-content">
+            <div class="loading">
+                <i class="fas fa-seedling"></i>
+                <p>请从左侧菜单中选择功能...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* global Swal */
+    // 菜单配置
+    const menuConfig = [
+        { id: 'screen', name: '监控大屏', ReqAdmin: false, icon: 'fas fa-cogs' },
+        { id: 'greenHouse', name: '大棚管理', ReqAdmin: true, icon: 'fas fa-warehouse' },
+        { id: 'environment', name: '环境信息管理', ReqAdmin: false, icon: 'fas fa-chart-line' },
+        { id: 'alert', name: '预警系统', ReqAdmin: false, icon: 'fas fa-bell' },
+        { id: 'aiChat', name: '智能咨询', ReqAdmin: true, icon: 'fas fa-tasks' }
+    ];
+
+    // 用户信息
+    let currentUser = null;
+
+    // 页面加载完成
+    document.addEventListener('DOMContentLoaded', function() {
+        // 获取用户信息
+        fetchUserInfo();
+
+        // 绑定退出登录事件
+        document.getElementById('logout-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            logoutUser();
+        });
+    });
+
+    // 获取用户信息
+    function fetchUserInfo() {
+        fetch('./api/user', {
+            method: 'GET',
+            credentials: 'include'
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP错误: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    currentUser = data.data;
+                    updateUserDisplay();
+                } else {
+                    console.error('获取用户信息失败:', data.error);
+                }
+                renderMenu();
+                const firstMenuItem = document.querySelector('#menu-list .menu-item');
+                if (firstMenuItem) {
+                    const defaultFunctionId = firstMenuItem.getAttribute('data-function-id');
+                    loadFunction(defaultFunctionId);
+                }
+            })
+            .catch(error => {
+                console.error('获取用户信息失败:', error);
+            })
+    }
+
+    // 更新用户信息显示
+    function updateUserDisplay() {
+        if (currentUser) {
+            // 更新顶部用户信息
+            document.getElementById('username-display').textContent = currentUser.username;
+            document.getElementById('role-display').textContent = currentUser.role === 'admin' ? '管理员' : '用户';
+
+            // 更新下拉菜单中的用户信息
+            document.getElementById('dropdown-username').textContent = currentUser.username;
+            document.getElementById('dropdown-role').textContent = currentUser.role === 'admin' ? '管理员' : '用户';
+        }
+    }
+
+    // 渲染菜单 - 根据用户角色过滤
+    function renderMenu() {
+        const menuList = document.getElementById('menu-list');
+        menuList.innerHTML = ''; // 清空容器menuList的内容
+
+        // 根据用户角色过滤菜单项
+        const filteredMenu = menuConfig.filter(item => {
+            if (!currentUser) {
+                return item.id === 'a';
+            }
+            if( currentUser.role === 'user') {
+                return !item.ReqAdmin;
+            }
+            return true;
+        });
+
+        // 如果没有可见的菜单项，显示提示
+        if (filteredMenu.length === 0) {
+            const li = document.createElement('li');
+            li.innerHTML = '<div style="padding: 10px; color: #666; font-style: italic;">暂无可用功能</div>';
+            menuList.appendChild(li);
+            return;
+        }
+
+        filteredMenu.forEach(item => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = '#';
+            a.className = 'menu-item';
+            a.setAttribute('data-function-id', item.id);
+            // 添加图标和文字，文字包装在span中
+            a.innerHTML = `<i class="${item.icon} menu-icon"></i><span class="menu-text">${item.name}</span>`;
+
+            // 为a元素添加点击事件处理函数
+            a.onclick = function(e) {
+                e.preventDefault();
+                loadFunction(item.id);
+            };
+
+            li.appendChild(a);
+            menuList.appendChild(li);
+        });
+    }
+
+    // 加载功能
+    function loadFunction(functionId) {
+        // 显示加载中
+        showLoading();
+
+        setTimeout(() => {
+            showFunctionContent(functionId);
+        }, 300);
+
+        // 高亮选中的菜单
+        setActiveMenu(functionId);
+    }
+
+    // 显示加载中状态
+    function showLoading() {
+        const contentElement = document.getElementById('function-content');
+        contentElement.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>加载中...</p></div>';
+    }
+
+    // 显示功能内容
+    function showFunctionContent(functionId) {
+        const contentElement = document.getElementById('function-content');
+        let frame = document.getElementById('function-frame');
+
+        // 如果iframe不存在，则创建它
+        if (!frame) {
+            frame = document.createElement('iframe');
+            frame.id = 'function-frame';
+            frame.style.width = '100%';
+            frame.style.height = '100%';
+            frame.style.border = 'none';
+            contentElement.innerHTML = '';
+            contentElement.appendChild(frame);
+        }
+
+        // 直接访问静态HTML文件
+        frame.src = './pages/' + functionId;
+    }
+
+    // 设置活动菜单项
+    function setActiveMenu(functionId) {
+        // 移除所有菜单项的激活状态
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('active-menu');
+        });
+
+        // 为当前菜单项添加激活状态
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            if (item.getAttribute('data-function-id') === functionId) {
+                item.classList.add('active-menu');
+            }
+        });
+    }
+
+    function logoutUser() {
+        Swal.fire({
+            title: '智慧农业系统提醒您',
+            text: '确定要退出登录吗？',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '确定退出',
+            cancelButtonText: '取消',
+            confirmButtonColor: '#2e7d32', // 深绿色
+            cancelButtonColor: '#aaa',
+
+            preConfirm: () => {
+                return fetch('./logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                })
+                    .then(async response => {
+                        if (!response.ok) {
+                            const contentType = response.headers.get("content-type");
+                            if (contentType && contentType.indexOf("application/json") !== -1) {
+                                const data = await response.json();
+                                throw new Error(data.message || `网络请求失败，状态码: ${response.status}`);
+                            } else {
+                                throw new Error(`网络请求失败，状态码: ${response.status}`);
+                            }
+                        }
+                        const contentType = response.headers.get("content-type");
+                        if (contentType && contentType.indexOf("application/json") !== -1) {
+                            const data = await response.json();
+                            if (data.success === false) {
+                                throw new Error(data.message || '退出登录失败，请重试。');
+                            }
+                        }
+                        return true;
+                    })
+                    .catch(error => {
+                        Swal.showValidationMessage(`请求失败: ${error.message}`);
+                        return false;
+                    });
+            }
+        }).then((result) => {
+            // 当用户点击“确定退出”且 preConfirm 成功时
+            if (result.isConfirmed) {
+                // 退出请求已在 preConfirm 中成功执行，直接跳转
+                window.location.href = 'login';
+            }
+        });
+    }
+
+    // 页面加载完成后初始化WebSocket
+    window.addEventListener('load', () => {
+        window.webSocketManager.initWebSocket();
+    });
+</script>
+</body>
+</html>

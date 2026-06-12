@@ -1,0 +1,266 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.atguigu</groupId>
+  <artifactId>smart-agriculture-system</artifactId>
+  <packaging>pom</packaging>
+  <modules>
+    <module>TF_backend</module>
+    <module>TF_Common</module>
+      <module>TF_Interface</module>
+      <module>TF_provider</module>
+  </modules>
+  <version>1.0-SNAPSHOT</version>
+  <name>smart-agriculture-system Maven Webapp</name>
+  <url>http://maven.apache.org</url>
+  <properties>
+    <spring.version>6.0.6</spring.version>
+    <jakarta.annotation-api.version>2.1.1</jakarta.annotation-api.version>
+    <jakarta.jakartaee-web-api.version>9.1.0</jakarta.jakartaee-web-api.version>
+    <jackson-databind.version>2.15.0</jackson-databind.version>
+    <hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
+    <mybatis.version>3.5.11</mybatis.version>
+    <mysql.version>8.0.25</mysql.version>
+    <pagehelper.version>5.1.11</pagehelper.version>
+    <druid.version>1.2.8</druid.version>
+    <mybatis-spring.version>3.0.2</mybatis-spring.version>
+    <jakarta.servlet.jsp.jstl-api.version>3.0.0</jakarta.servlet.jsp.jstl-api.version>
+    <logback.version>1.4.14</logback.version>
+    <lombok.version>1.18.26</lombok.version>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!--spring pom.xml依赖-->
+    <!-- spring-context -->
+    <!--这是Spring框架的核心模块之一，提供了Spring IoC（控制反转）容器的基础设施。
+    IoC容器：负责创建、配置和管理Bean（即应用程序中的对象）。
+    依赖注入（DI）：实现对象之间的依赖关系由容器在运行期注入，从而降低耦合。
+    事件传播：提供容器事件（如ContextRefreshedEvent）的传播功能。
+    资源加载：统一的方式加载资源（如配置文件）。
+    国际化：支持消息国际化（i18n）。
+    SpEL：Spring表达式语言，用于在运行时查询和操作对象图。  -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-context</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <!-- jakarta.annotation-api -->
+    <!-- Jakarta注解API，提供了一套标准的注解，如@Resource、@PostConstruct、@PreDestroy等。
+    这些注解在Java EE（现为Jakarta EE）中定义，用于标记资源、生命周期方法等。
+    在Spring中，这些注解可以用于Bean的生命周期管理、资源注入等。
+    注意：Spring也提供了自己的注解（如@Autowired），但为了与Java EE/Jakarta EE标准兼容，也可以使用这些标准注解-->
+    <dependency>
+      <groupId>jakarta.annotation</groupId>
+      <artifactId>jakarta.annotation-api</artifactId>
+      <version>${jakarta.annotation-api.version}</version>
+    </dependency>
+    <!-- spring-core -->
+    <!-- Spring的AOP（面向切面编程）模块。
+    AOP代理：提供了基于代理的AOP实现，允许在方法调用前后执行额外的逻辑（如日志、事务等）。
+    切面支持：支持定义切面（Aspect）、切入点（Pointcut）、通知（Advice）等。
+    与AspectJ集成：可以使用AspectJ的注解（如@Aspect）来定义切面，但运行时通常使用Spring AOP（基于动态代理）或AspectJ（编译时或加载时织入）-->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-aop</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <!-- spring-context-support -->
+    <!-- AspectJ 注解支持：@Aspect 注解
+    加载时织入（LTW）：在类加载时织入切面
+    领域对象依赖注入：为领域对象注入依赖-->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-aspects</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <!-- spring-tx - 事务管理
+    核心功能：
+    声明式事务管理：通过注解配置事务
+    编程式事务：TransactionTemplate
+    事务同步：资源同步管理-->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-tx</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <!-- spring-jdbc -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+
+
+    <!--
+       springmvc
+           spring-webmvc 6.0.6
+           jakarta.jakartaee-web-api 9.1.0
+           jackson-databind 2.15.0
+           hibernate-validator / hibernate-validator-annotation-processor 8.0.0.Final
+    -->
+    <!-- springmvc依赖 -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+
+    <!-- web-api -->
+    <!-- 这个依赖通常包含以下 API：
+    Servlet - 处理 HTTP 请求和响应
+    JSP - Java 服务器页面（动态网页）
+    EL - 表达式语言
+    WebSocket - 双向通信
+    JSON Processing - JSON 处理
+    Security API - Web 安全-->
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-web-api</artifactId>
+      <version>${jakarta.jakartaee-web-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- jsp需要依赖! jstl标签库-->
+    <dependency>
+      <groupId>jakarta.servlet.jsp.jstl</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+      <version>${jakarta.servlet.jsp.jstl-api.version}</version>
+    </dependency>
+    <!-- json转换器 -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson-databind.version}</version>
+    </dependency>
+
+    <!-- hibernate-validator注解 -->
+    <!-- https://mvnrepository.com/artifact/org.hibernate.validator/hibernate-validator -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>${hibernate-validator.version}</version>
+    </dependency>
+    <!-- hibernate-validator注解处理器 -->
+    <!-- https://mvnrepository.com/artifact/org.hibernate.validator/hibernate-validator-annotation-processor -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator-annotation-processor</artifactId>
+      <version>${hibernate-validator.version}</version>
+    </dependency>
+
+
+    <!--
+      mybatis
+           mybatis  / 3.5.11
+           mysql    / 8.0.25
+           pagehelper / 5.1.11
+    -->
+    <!-- mybatis依赖 -->
+    <dependency>
+      <groupId>org.mybatis</groupId>
+      <artifactId>mybatis</artifactId>
+      <version>${mybatis.version}</version>
+    </dependency>
+
+    <!-- MySQL驱动 mybatis底层依赖jdbc驱动实现,本次不需要导入连接池,mybatis自带! -->
+    <dependency>
+      <groupId>mysql</groupId>
+      <artifactId>mysql-connector-java</artifactId>
+      <version>${mysql.version}</version>
+    </dependency>
+    <!-- mybatis分页插件 -->
+    <dependency>
+      <groupId>com.github.pagehelper</groupId>
+      <artifactId>pagehelper</artifactId>
+      <version>${pagehelper.version}</version>
+    </dependency>
+    <!-- 整合第三方特殊依赖 -->
+    <!--spring容器-->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-web</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <!--整合mybatis-->
+    <dependency>
+      <groupId>org.mybatis</groupId>
+      <artifactId>mybatis-spring</artifactId>
+      <version>${mybatis-spring.version}</version>
+    </dependency>
+
+    <!-- 日志 ， 会自动传递slf4j门面-->
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>${logback.version}</version>
+    </dependency>
+    <!-- lombok -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <version>${lombok.version}</version>
+    </dependency>
+    <!-- druid连接池 -->
+    <dependency>
+      <groupId>com.alibaba</groupId>
+      <artifactId>druid</artifactId>
+      <version>${druid.version}</version>
+    </dependency>
+    <!-- 引入html视图解析器 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+      <version>3.2.0</version>
+    </dependency>
+    <!--加密密码的依赖-->
+    <dependency>
+      <groupId>cn.hutool</groupId>
+      <artifactId>hutool-all</artifactId>
+      <version>5.8.26</version>
+    </dependency>
+    <!-- 引入DashScope SDK 用于构建ai的文本模型 -->
+    <dependency>
+      <groupId>com.alibaba</groupId>
+      <artifactId>dashscope-sdk-java</artifactId>
+      <version>2.21.8</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.slf4j</groupId>
+          <artifactId>slf4j-simple</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Spring WebSocket核心依赖 -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-websocket</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+
+    <!-- Spring消息处理支持 -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-messaging</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>smart-agriculture-system</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
+        <configuration>
+          <source>17</source>
+          <target>17</target>
+          <encoding>UTF-8</encoding>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

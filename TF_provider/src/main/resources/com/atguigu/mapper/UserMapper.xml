@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace等于mapper接口类的全限定名,这样实现对应 -->
+<mapper namespace="com.atguigu.mapper.UserMapper">
+    <select id="queryUserByName" resultType="user">
+        select * from t_user where username = #{name}
+    </select>
+    <select id="queryUserAndPwdByName" resultType="user">
+        select * from t_user where username = #{name} and password = #{password}
+    </select>
+    <insert id="addUser" parameterType="user">
+            insert into t_user (username, password, role, salt) values (#{username}, #{password}, #{role}, #{salt})
+    </insert>
+    <update id="updateUser" parameterType="user">
+        update t_user
+        <set>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="role != null and role != ''">
+                role = #{role},
+            </if>
+            <if test="salt != null and salt != ''">
+                salt = #{salt},
+            </if>
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <if test="address != null and address != ''">
+                address = #{address},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>
