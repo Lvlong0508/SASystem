@@ -8,7 +8,9 @@ class WebSocketManager {
     initWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const host = window.location.host;
-        const wsUrl = `${protocol}//${host}/TF_backend_war/websocket`;
+        const pathParts = window.location.pathname.split('/');
+        const contextPath = pathParts.length > 1 ? '/' + pathParts[1] : '';
+        const wsUrl = `${protocol}//${host}${contextPath}/websocket`;
 
         this.socket = new WebSocket(wsUrl);
 

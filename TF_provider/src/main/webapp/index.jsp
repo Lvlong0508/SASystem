@@ -4,7 +4,7 @@
 </head>
 <body>
 <script>
-    window.location.href = "/TF_backend_war/login";
+    window.location.href = "${pageContext.request.contextPath}/login";
 </script>
 </body>
 </html>

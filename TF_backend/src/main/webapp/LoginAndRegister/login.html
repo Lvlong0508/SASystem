@@ -205,7 +205,7 @@
         formData.append('password', password);
 
         // 发送 AJAX 请求到 Controller
-        fetch('/TF_backend_war/doLogin', {
+        fetch('doLogin', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
