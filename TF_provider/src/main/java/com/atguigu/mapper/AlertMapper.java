@@ -32,4 +32,6 @@ public interface AlertMapper {
     void updateAlertStatus(
             @Param("id") Integer id,
             @Param("status") Integer status);
+
+    void deleteLog(Integer id);
 }

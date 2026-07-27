@@ -46,4 +46,8 @@
         set is_resolved = #{status}
         where id = #{id}
     </update>
+
+    <delete id="deleteLog">
+        delete from alert_log where id = #{id}
+    </delete>
 </mapper>
