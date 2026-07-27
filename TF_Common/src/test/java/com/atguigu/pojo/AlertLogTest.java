@@ -40,6 +40,11 @@ class AlertLogTest {
         assertThat(log.getAlertLevel()).isEqualTo("Unknown");
     }
 
+    @Test void shouldSetUnknownForNullAlertLevel() {
+        AlertLog log = new AlertLog(); log.setAlertLevel(null);
+        assertThat(log.getAlertLevel()).isEqualTo("Unknown");
+    }
+
     @Test
     void shouldSetIsResolvedTo1() {
         AlertLog log = new AlertLog();

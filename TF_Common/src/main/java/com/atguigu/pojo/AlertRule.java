@@ -16,6 +16,11 @@ public class AlertRule {
     private int enabled; // 是否启用
 
     public void setMetric(String metric) {
+        if (metric == null) {
+            System.out.println("无效监测类型输入");
+            this.metric = "Unknown";
+            return;
+        }
         switch (metric) {
             case "temp":
                 this.metric = "temp";
@@ -36,6 +41,11 @@ public class AlertRule {
     }
 
     public void setLevel(String level) {
+        if (level == null) {
+            System.out.println("AlertRule default alertLevel input");
+            this.level = "Unknown";
+            return;
+        }
         String levelUpper = level.toUpperCase();
         switch (levelUpper) {
             case "YELLOW":

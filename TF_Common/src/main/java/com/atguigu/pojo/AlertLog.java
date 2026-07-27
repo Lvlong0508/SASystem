@@ -15,6 +15,11 @@ public class AlertLog {
     private int isResolved; // 是否解决
 
     public void setAlertLevel(String alertLevel) {
+        if (alertLevel == null) {
+            System.out.println("AlertLog default alertLevel input");
+            this.alertLevel = "Unknown";
+            return;
+        }
         String levelUpper = alertLevel.toUpperCase();
         switch (levelUpper) {
             case "YELLOW":

@@ -82,6 +82,16 @@ class AlertRuleTest {
         assertThat(rule.getLevel()).isEqualTo("Unknown");
     }
 
+    @Test void shouldSetUnknownForNullMetric() {
+        AlertRule rule = new AlertRule(); rule.setMetric(null);
+        assertThat(rule.getMetric()).isEqualTo("Unknown");
+    }
+
+    @Test void shouldSetUnknownForNullLevel() {
+        AlertRule rule = new AlertRule(); rule.setLevel(null);
+        assertThat(rule.getLevel()).isEqualTo("Unknown");
+    }
+
     @Test
     void shouldSetEnabledTo1() {
         AlertRule rule = new AlertRule();
