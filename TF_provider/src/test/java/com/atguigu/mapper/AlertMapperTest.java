@@ -152,7 +152,6 @@ class AlertMapperTest {
         assertThat(alertMapper.getAllRules()).hasSize(before + 1);
 
         alertMapper.deleteRule(rule.getId());
-        cleanupRuleIds.remove(rule.getId());
 
         assertThat(alertMapper.getAllRules()).hasSize(before);
     }
