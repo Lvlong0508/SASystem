@@ -23,6 +23,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mockStatic;
@@ -473,6 +474,13 @@ class AlertServiceImplUnitTest {
             verify(alertMapper, never()).addLog(any());
         }
 
+        @Test void disabledRuleShouldNotBeRetrieved() {
+            when(alertMapper.getAllEnabledRules()).thenReturn(List.of());
+            alertService.checkEnviAlerts();
+            verify(greenHouseMapper, never()).getNewEnviByGreHouId(anyInt());
+            verify(alertMapper, never()).addLog(any());
+        }
+
         @Test
         void multipleRulesShouldTriggerMultipleLogs() {
             AlertRule rule1 = createRule(1, 1, "temp", 20, 30, "YELLOW", 1);
@@ -560,17 +568,6 @@ class AlertServiceImplUnitTest {
         }
 
         @Test
-        void addLogNotCalledWhenExistsLogReturnsNonEmpty() {
-            AlertRule rule = createRule(1, 1, "temp", 20, 30, "YELLOW", 1);
-            Environment env = createEnv(1, 1, 25.0, null, null, null);
-            when(alertMapper.getAllEnabledRules()).thenReturn(List.of(rule));
-            when(greenHouseMapper.getNewEnviByGreHouId(anyInt())).thenReturn(env);
-            when(alertMapper.existsLog(anyInt(), anyInt())).thenReturn(List.of(new AlertLog()));
-            alertService.checkEnviAlerts();
-            verify(alertMapper, never()).addLog(any());
-        }
-
-        @Test
         void alertLogShouldHaveCorrectFieldsSet() {
             AlertRule rule = createRule(1, 1, "temp", 20, 30, "RED", 1);
             Environment env = createEnv(10, 1, 25.0, null, null, null);
@@ -610,7 +607,10 @@ class AlertServiceImplUnitTest {
             AlertRule rule = createRule(1, 1, "temp", 20, 30, "YELLOW", 1);
             Environment env = createEnv(1, 1, 35.0, null, null, null);
             mockAlertFlow(List.of(rule), env);
-            alertService.checkEnviAlerts();
+            try (var ws = mockStatic(WebSocketService.class)) {
+                alertService.checkEnviAlerts();
+                ws.verify(() -> WebSocketService.broadcast(anyString()), never());
+            }
             verify(alertMapper, never()).addLog(any());
         }
 
@@ -621,7 +621,10 @@ class AlertServiceImplUnitTest {
             when(alertMapper.getAllEnabledRules()).thenReturn(List.of(rule));
             when(greenHouseMapper.getNewEnviByGreHouId(anyInt())).thenReturn(env);
             when(alertMapper.existsLog(anyInt(), anyInt())).thenReturn(List.of(new AlertLog()));
-            alertService.checkEnviAlerts();
+            try (var ws = mockStatic(WebSocketService.class)) {
+                alertService.checkEnviAlerts();
+                ws.verify(() -> WebSocketService.broadcast(anyString()), never());
+            }
             verify(alertMapper, never()).addLog(any());
         }
 
