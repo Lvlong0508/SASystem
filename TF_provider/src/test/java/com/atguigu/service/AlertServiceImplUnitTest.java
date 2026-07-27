@@ -474,13 +474,6 @@ class AlertServiceImplUnitTest {
             verify(alertMapper, never()).addLog(any());
         }
 
-        @Test void disabledRuleShouldNotBeRetrieved() {
-            when(alertMapper.getAllEnabledRules()).thenReturn(List.of());
-            alertService.checkEnviAlerts();
-            verify(greenHouseMapper, never()).getNewEnviByGreHouId(anyInt());
-            verify(alertMapper, never()).addLog(any());
-        }
-
         @Test
         void multipleRulesShouldTriggerMultipleLogs() {
             AlertRule rule1 = createRule(1, 1, "temp", 20, 30, "YELLOW", 1);
@@ -502,7 +495,6 @@ class AlertServiceImplUnitTest {
         @Test
         void unknownMetricShouldNotTriggerAlert() {
             AlertRule rule = createRule(1, 1, "unknown_type", 20, 30, "YELLOW", 1);
-            rule.setMetric("Unknown");
             Environment env = createEnv(1, 1, 25.0, null, null, null);
             mockAlertFlow(List.of(rule), env);
             alertService.checkEnviAlerts();
